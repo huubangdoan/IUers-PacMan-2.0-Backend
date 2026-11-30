@@ -1,5 +1,6 @@
 package com.Iuer.Pacman.controller;
 
+HEAD
 import com.Iuer.Pacman.dto.GameplayResultResponse;
 import com.Iuer.Pacman.dto.SubmitResultRequest;
 import com.Iuer.Pacman.service.GameplayResultService;
@@ -11,10 +12,19 @@ import java.util.Map;
 import java.util.NoSuchElementException;
 import java.util.Optional;
 
+
+import org.springframework.http.ResponseEntity;
+import org.springframework.web.bind.annotation.PostMapping;
+import org.springframework.web.bind.annotation.RequestMapping;
+import org.springframework.web.bind.annotation.RestController;
+
+import java.util.Map;
+ dev
 @RestController
 @RequestMapping("/api/game/results")
 public class GameplayController {
 
+HEAD
     private final GameplayResultService service;
 
     public GameplayController(GameplayResultService service) {
@@ -58,3 +68,11 @@ public class GameplayController {
         }
     }
 }
+
+    @PostMapping("/results")
+    public ResponseEntity<?> submit() {
+        return ResponseEntity.status(410).body(Map.of(
+                "message", "Kết quả ván do server tự ghi, không nhận từ client"));
+    }
+}
+dev

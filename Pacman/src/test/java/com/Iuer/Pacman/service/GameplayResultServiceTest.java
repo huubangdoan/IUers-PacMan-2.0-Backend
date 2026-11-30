@@ -45,7 +45,7 @@ class GameplayResultServiceTest {
     private SubmitResultRequest request(int score, int durationSeconds, long actualSeconds) {
         Instant end = Instant.now().minusSeconds(1);
         return new SubmitResultRequest("classic", "solo", "1.0", score, durationSeconds,
-                GameOutcome.WIN, end.minusSeconds(actualSeconds), end);
+                GameOutcome.win, end.minusSeconds(actualSeconds), end);
     }
 
     private User userWithId() {
@@ -69,7 +69,7 @@ class GameplayResultServiceTest {
         assertEquals("classic", saved.getMapName());
         assertEquals(5000, saved.getScore());
         assertEquals(120, saved.getDurationSeconds());
-        assertEquals(GameOutcome.WIN, saved.getOutcome());
+        assertEquals(GameOutcome.win, saved.getOutcome());
         assertEquals(5000, response.score());
     }
 
@@ -91,7 +91,7 @@ class GameplayResultServiceTest {
     void rejectsBlankMap() {
         Instant end = Instant.now().minusSeconds(1);
         SubmitResultRequest bad = new SubmitResultRequest(" ", "solo", "1.0", 100, 60,
-                GameOutcome.WIN, end.minusSeconds(60), end);
+                GameOutcome.win, end.minusSeconds(60), end);
 
         assertThrows(IllegalArgumentException.class, () -> service().submit("player_a", bad));
         verifyNoInteractions(results);
@@ -101,7 +101,7 @@ class GameplayResultServiceTest {
     void rejectsEndTimeInTheFuture() {
         Instant end = Instant.now().plusSeconds(3600);
         SubmitResultRequest bad = new SubmitResultRequest("classic", "solo", "1.0", 100, 60,
-                GameOutcome.WIN, end.minusSeconds(60), end);
+                GameOutcome.win, end.minusSeconds(60), end);
 
         assertThrows(IllegalArgumentException.class, () -> service().submit("player_a", bad));
         verifyNoInteractions(results);

@@ -1,10 +1,11 @@
 package com.Iuer.Pacman.game;
 
 import com.Iuer.Pacman.denylist.DenyListService;
-import com.Iuer.Pacman.entity.GameScore;
 import com.Iuer.Pacman.repository.GameScoreRepository;
 import com.Iuer.Pacman.security.JwtUtil;
 import io.jsonwebtoken.Claims;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 import org.springframework.stereotype.Component;
 import org.springframework.web.socket.CloseStatus;
 import org.springframework.web.socket.TextMessage;
@@ -17,8 +18,11 @@ import java.io.IOException;
 import java.time.Instant;
 import java.util.concurrent.ConcurrentHashMap;
 
+
 @Component
-public class GameWebSocketHandlerV2 extends TextWebSocketHandler  {
+public class GameWebSocketHandlerV2 extends TextWebSocketHandler {
+    private static final Logger log = LoggerFactory.getLogger(GameWebSocketHandlerV2.class);
+
     private final ObjectMapper objectMapper;
     private final JwtUtil jwtUtil;
     private final DenyListService denyList;
@@ -108,6 +112,8 @@ public class GameWebSocketHandlerV2 extends TextWebSocketHandler  {
             socket.close(CloseStatus.NOT_ACCEPTABLE);
             return;
         }
+
+        // Đồng hồ ván bắt đầu từ lúc server chấp nhận AUTH
         PlayerState player = new PlayerState(claims.getSubject(), mode, map, Instant.now(), System.nanoTime());
         sessions.put(socket.getId(), player);
         long bestScore = gameScoreRepository.findBestScoreByUsername(player.username());
@@ -115,7 +121,14 @@ public class GameWebSocketHandlerV2 extends TextWebSocketHandler  {
     }
 
     private void finish(WebSocketSession socket, PlayerState player) throws IOException {
-        saveOnce(player);
+        try {
+            saveOnce(player);
+        } catch (Exception e) {
+            // Lưu lỗi: giữ nguyên phiên và chưa đánh dấu xong, để client gửi FINISH lại được
+            log.error("Không lưu được kết quả ván của {}", player.username(), e);
+            messages.sendError(socket, "Không lưu được kết quả ván, vui lòng thử lại");
+            return;
+        }
         long bestScore = gameScoreRepository.findBestScoreByUsername(player.username());
         messages.send(socket, messages.finished(player.score(), bestScore));
         sessions.remove(socket.getId());
@@ -128,17 +141,18 @@ public class GameWebSocketHandlerV2 extends TextWebSocketHandler  {
         if (player != null) {
             try {
                 saveOnce(player);
-            } catch (Exception ignored) {
+            } catch (Exception e) {
+                log.error("Không lưu được kết quả ván (mất kết nối) của {}", player.username(), e);
             }
         }
     }
+
+    
     private void saveOnce(PlayerState player) {
         synchronized (player) {
             if (player.isFinished()) return;
+            resultService.finishRun(player);
             player.markFinished();
         }
-        if (player.score() <= 0) return;
-        gameScoreRepository.save(new GameScore(player.username(), player.score()));
-        resultService.record(player);
     }
 }

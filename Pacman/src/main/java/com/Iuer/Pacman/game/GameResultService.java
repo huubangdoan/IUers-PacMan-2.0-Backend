@@ -38,6 +38,7 @@ public class GameResultService {
     public GameplayResult build(PlayerState player, User user, long nowNanos, Instant endedAt) {
         GameplayResult result = new GameplayResult();
         result.setUserId(user.getId());
+        result.setRunId(player.runId());
         result.setMapName(player.map().id());
         result.setGameMode(player.mode().id());
         result.setGameVersion(gameVersion);
@@ -52,6 +53,8 @@ public class GameResultService {
     @Transactional
     public Optional<GameplayResult> finishRun(PlayerState player) {
         if (player.score() <= 0) return Optional.empty();
+        Optional<GameplayResult> alreadySaved = results.findByRunId(player.runId());
+        if (alreadySaved.isPresent()) return alreadySaved;
         Optional<User> user = users.findByUsername(player.username());
         if (user.isEmpty()) return Optional.empty();
 

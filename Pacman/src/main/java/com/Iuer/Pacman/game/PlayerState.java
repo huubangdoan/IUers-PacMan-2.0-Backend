@@ -1,11 +1,13 @@
 package com.Iuer.Pacman.game;
 
 import java.time.Instant;
+import java.util.UUID;
 import java.util.Set;
 import java.util.concurrent.ConcurrentHashMap;
 
 // Trạng thái một người chơi trong một ván (tách từ lớp PlayerSession nằm trong GameWebSocketHandler). 
 public final class PlayerState {
+    private final UUID runId = UUID.randomUUID();
     private final String username;
     private final GameMapCatalog.GameMode mode;
     private final GameMapCatalog.GameMap map;
@@ -46,6 +48,7 @@ public final class PlayerState {
     }
 
     public String username() { return username; }
+    public UUID runId() { return runId; }
     public GameMapCatalog.GameMode mode() { return mode; }
     public GameMapCatalog.GameMap map() { return map; }
     public Set<String> collected() { return collected; }

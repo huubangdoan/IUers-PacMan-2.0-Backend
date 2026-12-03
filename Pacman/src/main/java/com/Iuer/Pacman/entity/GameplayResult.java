@@ -11,6 +11,9 @@ public class GameplayResult {
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Long id;
 
+    @Column(name = "run_id", unique = true)
+    private UUID runId;
+
     @Column(name = "user_id", nullable = false)
     private UUID userId;
 
@@ -40,6 +43,8 @@ public class GameplayResult {
     private Instant endedAt;
 
     public Long getId() { return id; }
+    public UUID getRunId() { return runId; }
+    public void setRunId(UUID runId) { this.runId = runId; }
     public UUID getUserId() { return userId; }
     public void setUserId(UUID userId) { this.userId = userId; }
     public String getMapName() { return mapName; }

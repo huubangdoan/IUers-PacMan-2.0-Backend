@@ -35,7 +35,7 @@ public interface GameplayResultRepository extends JpaRepository<GameplayResult, 
                   AND (CAST(:version AS TEXT) IS NULL OR g.game_version = CAST(:version AS TEXT))
             ) t
             WHERE t.rn = 1
-            ORDER BY t.score DESC, t.duration_seconds ASC, t.ended_at ASC, t.user_id ASC
+            ORDER BY t.score DESC, t.duration_seconds ASC, t.ended_at ASC, t.id ASC
             LIMIT :limit
             """, nativeQuery = true)
     List<LeaderboardRow> findTopPlayers(@Param("map") String map,

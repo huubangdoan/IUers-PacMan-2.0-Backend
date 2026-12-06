@@ -2,7 +2,8 @@ package com.Iuer.Pacman.controller;
 
 import com.Iuer.Pacman.dto.LeaderboardEntry;
 import com.Iuer.Pacman.dto.LeaderboardResponse;
-import com.Iuer.Pacman.game.GameMapCatalog;
+import com.Iuer.Pacman.game.map.GameMode;
+import com.Iuer.Pacman.game.map.MapRegistry;
 import com.Iuer.Pacman.service.LeaderboardService;
 import org.springframework.http.HttpStatus;
 import org.springframework.web.server.ResponseStatusException;
@@ -42,14 +43,14 @@ public class LeaderboardController {
         }
 
         try {
-            GameMapCatalog.findMap(mapId);
+            MapRegistry.findMap(mapId);
         } catch (IllegalArgumentException e) {
             throw new ResponseStatusException(HttpStatus.NOT_FOUND, "Map không tồn tại");
         }
         String selectedMode = modeId == null || modeId.isBlank() ? mapId : modeId.trim();
-        GameMapCatalog.GameMode mode;
+        GameMode mode;
         try {
-            mode = GameMapCatalog.findMode(selectedMode);
+            mode = MapRegistry.findMode(selectedMode);
         } catch (IllegalArgumentException e) {
             throw new ResponseStatusException(HttpStatus.NOT_FOUND, "Mode không tồn tại");
         }

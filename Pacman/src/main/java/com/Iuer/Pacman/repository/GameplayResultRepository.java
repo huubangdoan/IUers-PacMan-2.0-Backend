@@ -1,16 +1,17 @@
 package com.Iuer.Pacman.repository;
 
 import com.Iuer.Pacman.entity.GameplayResult;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.Pageable;
 import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.data.jpa.repository.Query;
 import org.springframework.data.repository.query.Param;
-import java.util.UUID;
+
 import java.util.List;
 import java.util.Optional;
+import java.util.UUID;
 
 public interface GameplayResultRepository extends JpaRepository<GameplayResult, Long> {
-
-    Optional<GameplayResult> findByRunId(UUID runId);
 
     interface LeaderboardRow {
         UUID getUserId();
@@ -35,11 +36,17 @@ public interface GameplayResultRepository extends JpaRepository<GameplayResult, 
                   AND (CAST(:version AS TEXT) IS NULL OR g.game_version = CAST(:version AS TEXT))
             ) t
             WHERE t.rn = 1
-            ORDER BY t.score DESC, t.duration_seconds ASC, t.ended_at ASC, t.id ASC
+            ORDER BY t.score DESC, t.duration_seconds ASC, t.ended_at ASC, t.user_id ASC
             LIMIT :limit
             """, nativeQuery = true)
     List<LeaderboardRow> findTopPlayers(@Param("map") String map,
                                         @Param("mode") String mode,
                                         @Param("version") String version,
                                         @Param("limit") int limit);
+
+    // Lịch sử ván chơi của một người, mới nhất trước
+    Page<GameplayResult> findByUserIdOrderByEndedAtDescIdDesc(UUID userId, Pageable pageable);
+
+    // Một ván, chỉ khi thuộc về đúng người đó
+    Optional<GameplayResult> findByIdAndUserId(Long id, UUID userId);
 }

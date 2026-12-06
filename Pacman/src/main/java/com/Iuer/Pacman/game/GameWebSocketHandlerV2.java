@@ -1,5 +1,9 @@
 package com.Iuer.Pacman.game;
 
+import com.Iuer.Pacman.game.map.GameMap;
+import com.Iuer.Pacman.game.map.GameMode;
+import com.Iuer.Pacman.game.map.MapRegistry;
+
 import com.Iuer.Pacman.denylist.DenyListService;
 import com.Iuer.Pacman.repository.GameScoreRepository;
 import com.Iuer.Pacman.security.JwtUtil;
@@ -97,11 +101,11 @@ public class GameWebSocketHandlerV2 extends TextWebSocketHandler {
 
         String modeId = request.path("modeId").asText("classic");
         String requestedMapId = request.path("mapId").asText("classic");
-        GameMapCatalog.GameMode mode;
-        GameMapCatalog.GameMap map;
+        GameMode mode;
+        GameMap map;
         try {
-            mode = GameMapCatalog.findMode(modeId);
-            map = GameMapCatalog.findMap(mode.mapId());
+            mode = MapRegistry.findMode(modeId);
+            map = MapRegistry.findMap(mode.mapId());
         } catch (IllegalArgumentException exception) {
             messages.sendError(socket, exception.getMessage());
             socket.close(CloseStatus.NOT_ACCEPTABLE);

@@ -52,11 +52,11 @@ public class MoveService {
     }
 
     private boolean isOpen(PlayerState player, int row, int col) {
-        int[][] grid = player.map().grid();
-        if (row < 0 || row >= grid.length || col < 0 || col >= grid[row].length) {
+        if (!player.map().inBounds(row, col)) {
             return false;
         }
-        if (grid[row][col] == 0) {
+        // Ô đường và ô chaos (7/8/9) đều đi vào được; hiệu ứng của ô chaos do luật gameplay xử lý
+        if (player.map().isWalkable(row, col)) {
             return true;
         }
 

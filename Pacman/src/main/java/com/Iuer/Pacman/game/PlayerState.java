@@ -1,5 +1,8 @@
 package com.Iuer.Pacman.game;
 
+import com.Iuer.Pacman.game.map.GameMap;
+import com.Iuer.Pacman.game.map.GameMode;
+
 import java.time.Instant;
 import java.util.UUID;
 import java.util.Set;
@@ -9,8 +12,8 @@ import java.util.concurrent.ConcurrentHashMap;
 public final class PlayerState {
     private final UUID runId = UUID.randomUUID();
     private final String username;
-    private final GameMapCatalog.GameMode mode;
-    private final GameMapCatalog.GameMap map;
+    private final GameMode mode;
+    private final GameMap map;
     private final Set<String> collected = ConcurrentHashMap.newKeySet();
     private int row;
     private int col;
@@ -22,12 +25,12 @@ public final class PlayerState {
     private final MoveRateLimiter moveLimiter;
     private final int totalDots;
 
-    public PlayerState(String username, GameMapCatalog.GameMode mode, GameMapCatalog.GameMap map) {
+    public PlayerState(String username, GameMode mode, GameMap map) {
         this(username, mode, map, Instant.now(), System.nanoTime());
     }
 
     // Có tham số thời gian để test được bằng đồng hồ giả
-    public PlayerState(String username, GameMapCatalog.GameMode mode, GameMapCatalog.GameMap map,
+    public PlayerState(String username, GameMode mode, GameMap map,
                        Instant startedAt, long startNanos) {
         this.username = username;
         this.mode = mode;
@@ -37,20 +40,13 @@ public final class PlayerState {
         this.startedAt = startedAt;
         this.startNanos = startNanos;
         this.moveLimiter = new MoveRateLimiter(SpeedRules.allowedMovesPerSecond(map), SpeedRules.BURST, startNanos);
-        this.totalDots = countFloorCells(map.grid());
-    }
-
-    // Mỗi ô đi được (giá trị 0) có một dot, kể cả ô xuất phát (giống cách frontend vẽ dot)
-    private static int countFloorCells(int[][] grid) {
-        int count = 0;
-        for (int[] line : grid) for (int tile : line) if (tile == 0) count++;
-        return count;
+        this.totalDots = map.dotCount();
     }
 
     public String username() { return username; }
     public UUID runId() { return runId; }
-    public GameMapCatalog.GameMode mode() { return mode; }
-    public GameMapCatalog.GameMap map() { return map; }
+    public GameMode mode() { return mode; }
+    public GameMap map() { return map; }
     public Set<String> collected() { return collected; }
     public int row() { return row; }
     public int col() { return col; }
@@ -80,7 +76,8 @@ public final class PlayerState {
     public boolean moveTo(int newRow, int newCol) {
         this.row = newRow;
         this.col = newCol;
-        boolean newDot = collected.add(newRow + ":" + newCol);
+        // Chỉ ô đường (0) có dot; ô tường (khi WallHack) và ô chaos 7/8/9 không có dot
+        boolean newDot = map.hasDot(newRow, newCol) && collected.add(newRow + ":" + newCol);
         if (newDot) score += mode.pointsPerDot();
         return newDot;
     }

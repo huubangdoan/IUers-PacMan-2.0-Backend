@@ -49,4 +49,7 @@ public interface GameplayResultRepository extends JpaRepository<GameplayResult, 
 
     // Một ván, chỉ khi thuộc về đúng người đó
     Optional<GameplayResult> findByIdAndUserId(Long id, UUID userId);
+
+    // Dùng để tránh ghi nhận lặp cùng một lượt chơi từ WebSocket.
+    Optional<GameplayResult> findByRunId(UUID runId);
 }

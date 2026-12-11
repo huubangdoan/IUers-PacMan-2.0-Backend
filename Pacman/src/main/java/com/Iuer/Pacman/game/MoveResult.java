@@ -9,5 +9,10 @@ public record MoveResult(
         int row,
         int col,
         int score,
-        List<String> collected
+        List<String> collected,
+        List<PlayerState.Fruit> fruits,
+        List<PlayerState.FruitEffect> effects,
+        PlayerState.FruitPickup pickedFruit,
+        PlayerState.ActiveRandomEvent randomEvent,
+        String nextRandomEventAt
 ) {}

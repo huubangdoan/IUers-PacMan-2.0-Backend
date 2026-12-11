@@ -84,7 +84,8 @@ public class GachaController {
     @GetMapping("/me/inventory")
     public Map<String, Object> inventory(Authentication auth) {
         GachaState state = gachaService.state(auth.getName());
-        return Map.of("balance", state.balance(), "selectedSkinId", state.selected(),
+        return Map.of("balance", state.balance(), "totalScore", state.totalScore(),
+                "selectedSkinId", state.selected(),
                 "ownedSkins", state.owned().stream().map(id -> Map.of("skinId", id)).toList());
     }
 

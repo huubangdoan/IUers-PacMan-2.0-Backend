@@ -118,8 +118,10 @@ public class GachaService {
     private GachaState snapshot(UUID userId, String username) {
         String selected = store.selectedSkin(userId);
         List<String> owned = new ArrayList<>(new TreeSet<>(store.ownedSkinIds(userId)));
+        long totalScore = store.totalGameScore(username);
         return new GachaState(
-                balanceOf(userId, username),
+                totalScore + store.ledgerSum(userId),
+                totalScore,
                 selected == null ? GachaRules.DEFAULT_SKIN_ID : selected,
                 owned);
     }

@@ -1,27 +1,21 @@
 package com.Iuer.Pacman.game.map;
 
+import java.util.Collection;
 import java.util.Collections;
 import java.util.LinkedHashMap;
 import java.util.Map;
 
-/**
- * Danh sách map và chế độ chơi do server giữ (nguồn chuẩn để đối chiếu).
- * Thêm map mới: tạo một lớp như ClassicMap rồi đăng ký ở MAPS bên dưới.
- */
-public final class MapRegistry {
-    private static final Map<String, GameMap> MAPS = register(ClassicMap.create(), CompactMap.create());
-    private static final Map<String, GameMode> MODES = Map.of(
-            "classic", new GameMode("classic", ClassicMap.ID, 10),
-            "compact", new GameMode("compact", CompactMap.ID, 10)
-    );
 
-    static {
-        MODES.values().forEach(mode -> {
-            if (!MAPS.containsKey(mode.mapId())) {
-                throw new IllegalStateException("Mode '" + mode.id() + "' refers to unknown map '" + mode.mapId() + "'");
-            }
-        });
-    }
+public final class MapRegistry {
+    private static final Map<String, GameMap> MAPS = register(
+            ClassicMap.create(), CompactMap.create(),
+            FogMazeMap.create(), ChaoTilesMap.create(), MixMap.create());
+    private static final Map<String, GameMode> MODES = modes(
+            new GameMode("classic", ClassicMap.ID, 10),
+            new GameMode("compact", CompactMap.ID, 10),
+            new GameMode("fog", FogMazeMap.ID, 10),
+            new GameMode("chaotiles", ChaoTilesMap.ID, 10),
+            new GameMode("mix", MixMap.ID, 10));
 
     private MapRegistry() {}
 
@@ -37,12 +31,29 @@ public final class MapRegistry {
         return map;
     }
 
+    public static Collection<GameMap> maps() {
+        return MAPS.values();
+    }
+
     private static Map<String, GameMap> register(GameMap... maps) {
         Map<String, GameMap> byId = new LinkedHashMap<>();
         for (GameMap map : maps) {
             MapValidator.validate(map);
             if (byId.put(map.id(), map) != null) {
                 throw new IllegalStateException("Trùng id map: " + map.id());
+            }
+        }
+        return Collections.unmodifiableMap(byId);
+    }
+
+    private static Map<String, GameMode> modes(GameMode... modes) {
+        Map<String, GameMode> byId = new LinkedHashMap<>();
+        for (GameMode mode : modes) {
+            if (!MAPS.containsKey(mode.mapId())) {
+                throw new IllegalStateException("Mode '" + mode.id() + "' refers to unknown map '" + mode.mapId() + "'");
+            }
+            if (byId.put(mode.id(), mode) != null) {
+                throw new IllegalStateException("Trùng id mode: " + mode.id());
             }
         }
         return Collections.unmodifiableMap(byId);

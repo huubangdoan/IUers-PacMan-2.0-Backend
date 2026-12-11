@@ -16,17 +16,22 @@ public record MapResponse(
         String name,
         int[][] grid,
         Spawns spawns,
-        Map<String, Map<String, Object>> features
+        Map<String, Map<String, Object>> features,
+        Map<String, Object> fog
 ) {
     public record Spawns(Cell player, List<GhostSpawn> ghosts) {}
 
     public static MapResponse from(GameMap map) {
+        // Frontend để "fog" ở mức trên cùng của map (ngoài features); map không có sương mù thì fog = null
+        Map<String, Map<String, Object>> features = new java.util.LinkedHashMap<>(map.features());
+        Map<String, Object> fog = features.remove("fog");
         return new MapResponse(
                 map.id(),
                 map.name(),
                 map.grid(),
                 new Spawns(map.playerCell(), map.ghosts()),
-                map.features()
+                features,
+                fog
         );
     }
 }

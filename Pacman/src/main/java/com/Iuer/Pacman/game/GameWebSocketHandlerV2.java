@@ -1,5 +1,10 @@
 package com.Iuer.Pacman.game;
 
+import com.Iuer.Pacman.entity.GameplayResult;
+import com.Iuer.Pacman.game.map.GameMap;
+import com.Iuer.Pacman.game.map.GameMode;
+import com.Iuer.Pacman.game.map.MapRegistry;
+
 import com.Iuer.Pacman.denylist.DenyListService;
 import com.Iuer.Pacman.repository.GameScoreRepository;
 import com.Iuer.Pacman.security.JwtUtil;
@@ -16,6 +21,7 @@ import tools.jackson.databind.ObjectMapper;
 
 import java.io.IOException;
 import java.time.Instant;
+import java.util.Optional;
 import java.util.concurrent.ConcurrentHashMap;
 
 
@@ -28,6 +34,7 @@ public class GameWebSocketHandlerV2 extends TextWebSocketHandler {
     private final DenyListService denyList;
     private final GameScoreRepository gameScoreRepository;
     private final MoveService moveService;
+    private final GameEventService gameEventService;
     private final GameMessages messages;
     private final GameResultService resultService;
     private final ConcurrentHashMap<String, PlayerState> sessions = new ConcurrentHashMap<>();
@@ -38,6 +45,7 @@ public class GameWebSocketHandlerV2 extends TextWebSocketHandler {
             DenyListService denyList,
             GameScoreRepository gameScoreRepository,
             MoveService moveService,
+            GameEventService gameEventService,
             GameMessages messages,
             GameResultService resultService
     ) {
@@ -46,6 +54,7 @@ public class GameWebSocketHandlerV2 extends TextWebSocketHandler {
         this.denyList = denyList;
         this.gameScoreRepository = gameScoreRepository;
         this.moveService = moveService;
+        this.gameEventService = gameEventService;
         this.messages = messages;
         this.resultService = resultService;
     }
@@ -73,7 +82,19 @@ public class GameWebSocketHandlerV2 extends TextWebSocketHandler {
         }
 
         switch (type) {
-            case "MOVE" -> messages.send(socket, messages.state(moveService.process(player, MoveRequest.from(request))));
+            case "MOVE" -> messages.send(socket, messages.state(
+                    moveService.process(player, MoveRequest.from(request)),
+                    player.lives()
+            ));
+            case "TELEPORT", "LIFE_LOST", "WALLHACK_ACTIVATED", "RANDOM_EVENT_TICK" -> messages.send(socket, messages.state(
+                    gameEventService.process(
+                            player,
+                            type,
+                            request.path("cause").asText(),
+                            request.path("sequence").asInt(-1),
+                            System.nanoTime()
+                    )
+            ));
             case "FINISH" -> finish(socket, player);
             default -> messages.sendError(socket, "Unsupported game message");
         }
@@ -97,11 +118,11 @@ public class GameWebSocketHandlerV2 extends TextWebSocketHandler {
 
         String modeId = request.path("modeId").asText("classic");
         String requestedMapId = request.path("mapId").asText("classic");
-        GameMapCatalog.GameMode mode;
-        GameMapCatalog.GameMap map;
+        GameMode mode;
+        GameMap map;
         try {
-            mode = GameMapCatalog.findMode(modeId);
-            map = GameMapCatalog.findMap(mode.mapId());
+            mode = MapRegistry.findMode(modeId);
+            map = MapRegistry.findMap(mode.mapId());
         } catch (IllegalArgumentException exception) {
             messages.sendError(socket, exception.getMessage());
             socket.close(CloseStatus.NOT_ACCEPTABLE);
@@ -121,8 +142,9 @@ public class GameWebSocketHandlerV2 extends TextWebSocketHandler {
     }
 
     private void finish(WebSocketSession socket, PlayerState player) throws IOException {
+        Optional<GameplayResult> savedResult;
         try {
-            saveOnce(player);
+            savedResult = saveOnce(player);
         } catch (Exception e) {
             // Lưu lỗi: giữ nguyên phiên và chưa đánh dấu xong, để client gửi FINISH lại được
             log.error("Không lưu được kết quả ván của {}", player.username(), e);
@@ -130,7 +152,7 @@ public class GameWebSocketHandlerV2 extends TextWebSocketHandler {
             return;
         }
         long bestScore = gameScoreRepository.findBestScoreByUsername(player.username());
-        messages.send(socket, messages.finished(player.score(), bestScore));
+        messages.send(socket, messages.finished(player.score(), bestScore, savedResult));
         sessions.remove(socket.getId());
         socket.close(CloseStatus.NORMAL);
     }
@@ -148,11 +170,12 @@ public class GameWebSocketHandlerV2 extends TextWebSocketHandler {
     }
 
     
-    private void saveOnce(PlayerState player) {
+    private Optional<GameplayResult> saveOnce(PlayerState player) {
         synchronized (player) {
-            if (player.isFinished()) return;
-            resultService.finishRun(player);
+            if (player.isFinished()) return Optional.empty();
+            Optional<GameplayResult> savedResult = resultService.finishRun(player);
             player.markFinished();
+            return savedResult;
         }
     }
 }

@@ -1,19 +1,28 @@
 package com.Iuer.Pacman.service;
 
 import com.Iuer.Pacman.dto.LeaderboardEntry;
+import com.Iuer.Pacman.entity.GameOutcome;
+import com.Iuer.Pacman.entity.GameplayResult;
+import com.Iuer.Pacman.entity.LeaderboardBest;
 import com.Iuer.Pacman.entity.User;
 import com.Iuer.Pacman.repository.GameplayResultRepository;
 import com.Iuer.Pacman.repository.GameplayResultRepository.LeaderboardRow;
+import com.Iuer.Pacman.repository.LeaderboardBestRepository;
 import com.Iuer.Pacman.repository.UserRepository;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
 import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
+import org.springframework.data.jpa.repository.Query;
 
 import java.util.List;
+import java.time.Instant;
+import java.util.Optional;
 import java.util.UUID;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertTrue;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.when;
@@ -26,6 +35,7 @@ class LeaderboardServiceTest {
 
     @Mock GameplayResultRepository results;
     @Mock UserRepository users;
+    @Mock LeaderboardBestRepository bestResults;
 
     private LeaderboardRow row(UUID userId, int score, int duration) {
         LeaderboardRow r = mock(LeaderboardRow.class);
@@ -40,6 +50,19 @@ class LeaderboardServiceTest {
         when(u.getId()).thenReturn(id);
         when(u.getUsername()).thenReturn(name);
         return u;
+    }
+
+    private GameplayResult result(int score, int duration, Instant finishedAt) {
+        GameplayResult result = new GameplayResult();
+        result.setUserId(ID_A);
+        result.setMapName("map-a");
+        result.setGameMode("mode-a");
+        result.setGameVersion("1.0");
+        result.setScore(score);
+        result.setDurationSeconds(duration);
+        result.setOutcome(GameOutcome.WIN);
+        result.setEndedAt(finishedAt);
+        return result;
     }
 
     @Test
@@ -77,5 +100,47 @@ class LeaderboardServiceTest {
         List<LeaderboardEntry> board = new LeaderboardService(results, users).top10(null, null, null);
 
         assertEquals("(unknown)", board.get(0).username());
+    }
+
+    @Test
+    void leaderboardQueryRanksHighestScoresAndIncludesLosses() throws NoSuchMethodException {
+        String query = GameplayResultRepository.class
+                .getMethod("findTopPlayers", String.class, String.class, String.class, int.class)
+                .getAnnotation(Query.class)
+                .value();
+
+        assertFalse(query.contains("g.outcome = 'WIN'"));
+        assertTrue(query.contains("ORDER BY g.score DESC, g.duration_seconds ASC"));
+    }
+
+    @Test
+    void fasterLowerScoreDoesNotReplaceHigherPersonalBest() {
+        Instant slowFinish = Instant.parse("2026-12-12T00:03:00Z");
+        Instant fastFinish = Instant.parse("2026-12-12T00:04:00Z");
+        LeaderboardBest current = new LeaderboardBest(result(900, 150, slowFinish));
+        when(bestResults.findByUserIdAndMapIdAndModeId(ID_A, "map-a", "mode-a"))
+                .thenReturn(Optional.of(current));
+
+        new LeaderboardService(results, users, bestResults)
+                .recordBest(result(300, 75, fastFinish));
+
+        assertEquals(150, current.getDurationSeconds());
+        assertEquals(900, current.getScore());
+    }
+
+    @Test
+    void higherScoringLossCanReplacePersonalBest() {
+        Instant currentFinish = Instant.parse("2026-12-12T00:03:00Z");
+        Instant lossFinish = Instant.parse("2026-12-12T00:04:00Z");
+        LeaderboardBest current = new LeaderboardBest(result(500, 120, currentFinish));
+        GameplayResult loss = result(700, 180, lossFinish);
+        loss.setOutcome(GameOutcome.LOSE);
+        when(bestResults.findByUserIdAndMapIdAndModeId(ID_A, "map-a", "mode-a"))
+                .thenReturn(Optional.of(current));
+
+        new LeaderboardService(results, users, bestResults).recordBest(loss);
+
+        assertEquals(700, current.getScore());
+        assertEquals(180, current.getDurationSeconds());
     }
 }

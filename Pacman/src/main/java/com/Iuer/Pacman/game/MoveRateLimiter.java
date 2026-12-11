@@ -13,8 +13,13 @@ public class MoveRateLimiter {
         this.lastNanos = startNanos;
     }
     public synchronized boolean tryConsume(long nowNanos) {
+        return tryConsume(nowNanos, 1.0);
+    }
+
+    public synchronized boolean tryConsume(long nowNanos, double speedMultiplier) {
         if (nowNanos > lastNanos) {
-            tokens = Math.min(capacity, tokens + (nowNanos - lastNanos) / 1_000_000_000.0 * refillPerSecond);
+            tokens = Math.min(capacity, tokens + (nowNanos - lastNanos) / 1_000_000_000.0
+                    * refillPerSecond * speedMultiplier);
             lastNanos = nowNanos;
         }
         if (tokens >= 1.0) {

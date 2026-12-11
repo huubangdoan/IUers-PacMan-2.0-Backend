@@ -1,7 +1,5 @@
 package com.Iuer.Pacman.game;
 
-import com.Iuer.Pacman.service.GameStateService;
-import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 
 import java.util.List;
@@ -9,49 +7,60 @@ import java.util.function.LongSupplier;
 
 @Service
 public class MoveService {
-    private final GameStateService gameStateService;
     private final LongSupplier nanoClock;
 
-    @Autowired
-    public MoveService(GameStateService gameStateService) {
-        this(gameStateService, System::nanoTime);
+    public MoveService() {
+        this(System::nanoTime);
     }
 
     // Có tham số đồng hồ để test được
-    public MoveService(GameStateService gameStateService, LongSupplier nanoClock) {
-        this.gameStateService = gameStateService;
+    public MoveService(LongSupplier nanoClock) {
         this.nanoClock = nanoClock;
     }
 
     public MoveResult process(PlayerState player, MoveRequest request) {
-        Direction direction = Direction.fromName(request.direction());
+        synchronized (player) {
+            long nowNanos = nanoClock.getAsLong();
+            player.expireRandomEventIfNeeded(nowNanos);
+            Direction direction = Direction.fromName(request.direction());
 
-        // Điều kiện được kiểm tra theo đúng thứ tự (dừng sớm) như code gốc,
-        // nên Redis chỉ bị gọi khi ô đích là tường và các điều kiện trước đó đã đúng.
-        // Kiểm tra tốc độ đặt CUỐI CÙNG: chỉ bước đi hợp lệ mới tốn token.
-        boolean accepted = request.sequence() == player.sequence() + 1
-                && direction != null
-                && request.row() == player.row() + direction.rowDelta()
-                && request.col() == player.col() + direction.colDelta()
-                && isOpen(player, request.row(), request.col())
-                && player.moveLimiter().tryConsume(nanoClock.getAsLong());
+            boolean accepted = request.sequence() == player.sequence() + 1
+                    && direction != null
+                    && request.row() == player.row() + direction.rowDelta()
+                    && request.col() == player.col() + direction.colDelta()
+                    && isOpen(player, request.row(), request.col(), nowNanos)
+                    && player.moveLimiter().tryConsume(
+                            nowNanos,
+                            (player.hasFruitEffect("chilli", nowNanos) ? 1.5 : 1.0)
+                                    * (player.hasRandomSpeedBoost(nowNanos) ? 2.0 : 1.0)
+                    );
 
-        player.advanceSequenceTo(request.sequence());
-        if (accepted) {
-            player.moveTo(request.row(), request.col());
+            player.advanceSequenceTo(request.sequence());
+            PlayerState.FruitPickup pickedFruit = null;
+            if (accepted) {
+                player.moveTo(request.row(), request.col());
+                pickedFruit = player.collectFruitAt(request.row(), request.col(), nowNanos);
+            }
+            player.processRandomEvents(nowNanos, pickedFruit != null);
+            if (pickedFruit != null) player.replaceFruitAfterPickup();
+
+            return new MoveResult(
+                    accepted,
+                    request.sequence(),
+                    player.row(),
+                    player.col(),
+                    player.score(),
+                    List.copyOf(player.collected()),
+                    player.fruits(),
+                    player.activeFruitEffects(nowNanos),
+                    pickedFruit,
+                    player.activeRandomEvent(nowNanos),
+                    player.nextRandomEventAt(nowNanos)
+            );
         }
-
-        return new MoveResult(
-                accepted,
-                request.sequence(),
-                player.row(),
-                player.col(),
-                player.score(),
-                List.copyOf(player.collected())
-        );
     }
 
-    private boolean isOpen(PlayerState player, int row, int col) {
+    private boolean isOpen(PlayerState player, int row, int col, long nowNanos) {
         if (!player.map().inBounds(row, col)) {
             return false;
         }
@@ -60,11 +69,6 @@ public class MoveService {
             return true;
         }
 
-        // Ô tường: chỉ đi được nếu người chơi đang có buff WallHack trong Redis
-        try {
-            return gameStateService.getState(player.username()).wallHack();
-        } catch (Exception e) {
-            return false;
-        }
+        return player.hasWallHack(nowNanos);
     }
 }

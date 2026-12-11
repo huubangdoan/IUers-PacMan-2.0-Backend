@@ -67,7 +67,7 @@ public class GameResultService {
         scores.save(new GameScore(player.username(), player.score()));
         GameplayResult result = build(player, user.get(), System.nanoTime(), Instant.now());
         GameplayResult saved = results.save(result);
-        if (saved.getOutcome() == GameOutcome.WIN) leaderboardService.recordBest(saved);
+        leaderboardService.recordBest(saved);
         return Optional.of(saved);
     }
 }

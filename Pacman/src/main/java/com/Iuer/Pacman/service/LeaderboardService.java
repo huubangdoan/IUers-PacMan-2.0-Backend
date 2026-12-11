@@ -2,7 +2,6 @@ package com.Iuer.Pacman.service;
 
 import com.Iuer.Pacman.dto.LeaderboardEntry;
 import com.Iuer.Pacman.dto.LeaderboardResponse;
-import com.Iuer.Pacman.entity.GameOutcome;
 import com.Iuer.Pacman.entity.GameplayResult;
 import com.Iuer.Pacman.entity.LeaderboardBest;
 import com.Iuer.Pacman.entity.User;
@@ -60,14 +59,14 @@ public class LeaderboardService {
     }
 
     public List<LeaderboardResponse> top(String mapId, String modeId, int limit) {
-        List<LeaderboardBestRepository.BestRow> rows = bestResults.findTopByMapAndMode(mapId, modeId, limit);
-        List<UUID> ids = rows.stream().map(LeaderboardBestRepository.BestRow::getUserId).toList();
+        List<LeaderboardRow> rows = results.findTopPlayers(mapId, modeId, null, limit);
+        List<UUID> ids = rows.stream().map(LeaderboardRow::getUserId).toList();
         Map<UUID, String> names = users.findAllById(ids).stream()
                 .collect(Collectors.toMap(User::getId, User::getUsername));
 
         List<LeaderboardResponse> board = new ArrayList<>(rows.size());
         int rank = 1;
-        for (LeaderboardBestRepository.BestRow row : rows) {
+        for (LeaderboardRow row : rows) {
             board.add(new LeaderboardResponse(rank++, names.getOrDefault(row.getUserId(), "(unknown)"),
                     row.getScore(), row.getDurationSeconds(), row.getFinishedAt()));
         }
@@ -75,8 +74,6 @@ public class LeaderboardService {
     }
 
     public void recordBest(GameplayResult result) {
-        if (result.getOutcome() != GameOutcome.WIN) return;
-
         LeaderboardBest current = bestResults.findByUserIdAndMapIdAndModeId(
                 result.getUserId(), result.getMapName(), result.getGameMode()).orElse(null);
         if (current == null) {

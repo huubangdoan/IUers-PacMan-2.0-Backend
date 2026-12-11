@@ -7,6 +7,7 @@ import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.data.jpa.repository.Query;
 import org.springframework.data.repository.query.Param;
 
+import java.time.Instant;
 import java.util.List;
 import java.util.Optional;
 import java.util.UUID;
@@ -17,12 +18,14 @@ public interface GameplayResultRepository extends JpaRepository<GameplayResult, 
         UUID getUserId();
         Integer getScore();
         Integer getDurationSeconds();
+        Instant getFinishedAt();
     }
 
     @Query(value = """
             SELECT t.user_id          AS "userId",
                    t.score            AS "score",
-                   t.duration_seconds AS "durationSeconds"
+                   t.duration_seconds AS "durationSeconds",
+                   t.ended_at          AS "finishedAt"
             FROM (
                 SELECT g.*,
                        ROW_NUMBER() OVER (
@@ -30,8 +33,7 @@ public interface GameplayResultRepository extends JpaRepository<GameplayResult, 
                            ORDER BY g.score DESC, g.duration_seconds ASC, g.ended_at ASC, g.id ASC
                        ) AS rn
                 FROM gameplay_results g
-                WHERE g.outcome = 'WIN'
-                  AND (CAST(:map AS TEXT)     IS NULL OR g.map_name     = CAST(:map AS TEXT))
+                WHERE (CAST(:map AS TEXT)     IS NULL OR g.map_name     = CAST(:map AS TEXT))
                   AND (CAST(:mode AS TEXT)    IS NULL OR g.game_mode    = CAST(:mode AS TEXT))
                   AND (CAST(:version AS TEXT) IS NULL OR g.game_version = CAST(:version AS TEXT))
             ) t

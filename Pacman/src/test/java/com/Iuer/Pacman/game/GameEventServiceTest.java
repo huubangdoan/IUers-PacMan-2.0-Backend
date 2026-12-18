@@ -24,7 +24,7 @@ class GameEventServiceTest {
         assertEquals(1, rejected.row());
         assertEquals(1, rejected.col());
 
-        player.moveTo(1, 3);
+        player.moveTo(4, 5);
         var accepted = events.process(player, "TELEPORT", null, 2, 0);
 
         assertTrue(accepted.accepted());
@@ -50,11 +50,11 @@ class GameEventServiceTest {
     void wallHackEventAllowsAValidatedMoveThroughAWall() {
         var map = MapRegistry.findMap("chaotiles");
         var player = new PlayerState("player", MapRegistry.findMode("chaotiles"), map, Instant.EPOCH, 0);
-        player.moveTo(7, 2);
+        player.moveTo(10, 2);
         events.process(player, "WALLHACK_ACTIVATED", null, 1, 1_000_000_000L);
 
         var move = new MoveService(() -> 1_000_000_001L)
-                .process(player, new MoveRequest(2, "right", 7, 3));
+                .process(player, new MoveRequest(2, "right", 10, 3));
 
         assertTrue(move.accepted());
     }

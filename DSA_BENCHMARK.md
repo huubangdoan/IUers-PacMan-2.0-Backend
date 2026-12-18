@@ -32,24 +32,24 @@
 
 | Tên DSA | Time Complexity | Số mẫu | Thời gian chạy thực tế | So sánh giữa các method với nhau |
 | --- | --- | ---: | ---: | --- |
-| TreeIndex (AVL) - insert | `O(log n)` | 20,000 | 60.810 ms (3040.5 ns/op) | 2.25x chậm hơn `find`; 2.80x so với `TreeMap.put` |
-| TreeIndex (AVL) - find | `O(log n)` | 20,000 | 26.981 ms (1349.0 ns/op) | Nhanh nhất trong `TreeIndex`; 8.60x so với `HashMap.get` |
-| TreeIndex (AVL) - erase | `O(log n)` | 20,000 | 23.325 ms (1166.2 ns/op) | 0.86x chậm hơn `find`; 0.38x so với `insert` |
-| TreeMap (Red-Black, baseline) - get | `O(log n)` | 20,000 | 16.655 ms (832.8 ns/op) | 0.62x so với `TreeIndex.find` (không lock) |
-| HashMap (baseline) - get | `O(1) avg` | 20,000 | 3.137 ms (156.9 ns/op) | 8.60x nhanh hơn `TreeIndex.find` (không lock, không sort) |
-| MapValidator.check (2x BFS Flood Fill, 21x21) | `O(R * C)` | 1,000 | 79.381 ms (79380.6 ns/op) | 6.87x nhanh hơn bản 64x64 |
-| MapValidator.check (2x BFS Flood Fill, 64x64) | `O(R * C)` | 1,000 | 545.505 ms (545505.0 ns/op) | 211.84x chậm hơn `GameMap.dotCount` (do 2 lần BFS + ArrayDeque) |
-| GameMap.dotCount (Linear Scan, 64x64) | `O(R * C)` | 1,000 | 2.575 ms (2575.1 ns/op) | Nhanh hơn `MapValidator.check` vì chỉ duyệt mảng 1 lần |
-| SkinCatalog.find (LinkedHashMap) | `O(1)` | 50,000 | 6.516 ms (130.3 ns/op) | 10.29x nhanh hơn `byRarity` |
-| SkinCatalog.byRarity (Stream filter) | `O(n)` | 50,000 | 67.078 ms (1341.6 ns/op) | 10.29x chậm hơn `find` (duyệt 30 skin + tạo List) |
-| MapRegistry.findMap (LinkedHashMap) | `O(1)` | 50,000 | 5.298 ms (106.0 ns/op) | Tương đương `SkinCatalog.find` (0.81x so với `SkinCatalog.find`) |
-| LoginAttemptService.loginFailed (Sliding Window Deque) | `O(1) amortized` | 50,000 | 17.715 ms (354.3 ns/op) | 1.65x so với `isBlocked` |
-| LoginAttemptService.isBlocked (Sliding Window Deque) | `O(1) amortized` | 50,000 | 10.767 ms (215.3 ns/op) | Nhanh hơn `loginFailed`; 1.34x so với `loginSucceeded` |
-| LoginAttemptService.loginSucceeded (ConcurrentHashMap.remove) | `O(1)` | 50,000 | 8.025 ms (160.5 ns/op) | Nhanh nhất trong 3 method của `LoginAttemptService` |
-| MoveRateLimiter.tryConsume (Token Bucket) | `O(1)` | 100,000 | 5.061 ms (50.6 ns/op) | Phép tính số học O(1) + `synchronized`, nhanh hơn thao tác Deque của `LoginAttemptService` |
-| GachaEngine.roll(1) (HashSet + RNG) | `O(k * S)` | 5,000 | 10.009 ms (2001.8 ns/op) | Baseline 1 lần roll (k=1, S=30 skin) |
-| GachaEngine.roll(10) (HashSet + RNG + Pity) | `O(k * S)` | 5,000 | 40.997 ms (8199.3 ns/op) | 4.10x chậm hơn `roll(1)` (k=10) |
-| GachaEngine.roll(100) (HashSet + RNG + Pity) | `O(k * S)` | 5,000 | 385.336 ms (77067.1 ns/op) | 9.40x chậm hơn `roll(10)` (tỉ lệ tuyến tính theo k) |
+| TreeIndex (AVL) - insert | `O(log n)` | 20,000 | 27.783 ms (1389.2 ns/op) | 2.15x chậm hơn `find`; 1.53x so với `TreeMap.put` |
+| TreeIndex (AVL) - find | `O(log n)` | 20,000 | 12.927 ms (646.4 ns/op) | Nhanh nhất trong `TreeIndex`; 5.13x so với `HashMap.get` |
+| TreeIndex (AVL) - erase | `O(log n)` | 20,000 | 17.875 ms (893.7 ns/op) | 1.38x chậm hơn `find`; 0.64x so với `insert` |
+| TreeMap (Red-Black, baseline) - get | `O(log n)` | 20,000 | 12.656 ms (632.8 ns/op) | 0.98x so với `TreeIndex.find` (không lock) |
+| HashMap (baseline) - get | `O(1) avg` | 20,000 | 2.518 ms (125.9 ns/op) | 5.13x nhanh hơn `TreeIndex.find` (không lock, không sort) |
+| MapValidator.check (2x BFS Flood Fill, 21x21) | `O(R * C)` | 1,000 | 69.685 ms (69685.4 ns/op) | 7.26x nhanh hơn bản 64x64 |
+| MapValidator.check (2x BFS Flood Fill, 64x64) | `O(R * C)` | 1,000 | 506.112 ms (506111.9 ns/op) | 207.56x chậm hơn `GameMap.dotCount` (do 2 lần BFS + ArrayDeque) |
+| GameMap.dotCount (Linear Scan, 64x64) | `O(R * C)` | 1,000 | 2.438 ms (2438.4 ns/op) | Nhanh hơn `MapValidator.check` vì chỉ duyệt mảng 1 lần |
+| SkinCatalog.find (LinkedHashMap) | `O(1)` | 50,000 | 4.669 ms (93.4 ns/op) | 11.35x nhanh hơn `byRarity` |
+| SkinCatalog.byRarity (Stream filter) | `O(n)` | 50,000 | 52.965 ms (1059.3 ns/op) | 11.35x chậm hơn `find` (duyệt 30 skin + tạo List) |
+| MapRegistry.findMap (LinkedHashMap) | `O(1)` | 50,000 | 7.485 ms (149.7 ns/op) | Tương đương `SkinCatalog.find` (1.60x so với `SkinCatalog.find`) |
+| LoginAttemptService.loginFailed (Sliding Window Deque) | `O(1) amortized` | 50,000 | 22.906 ms (458.1 ns/op) | 1.58x so với `isBlocked` |
+| LoginAttemptService.isBlocked (Sliding Window Deque) | `O(1) amortized` | 50,000 | 14.478 ms (289.6 ns/op) | Nhanh hơn `loginFailed`; 2.58x so với `loginSucceeded` |
+| LoginAttemptService.loginSucceeded (ConcurrentHashMap.remove) | `O(1)` | 50,000 | 5.603 ms (112.1 ns/op) | Nhanh nhất trong 3 method của `LoginAttemptService` |
+| MoveRateLimiter.tryConsume (Token Bucket) | `O(1)` | 100,000 | 5.102 ms (51.0 ns/op) | Phép tính số học O(1) + `synchronized`, nhanh hơn thao tác Deque của `LoginAttemptService` |
+| GachaEngine.roll(1) (HashSet + RNG) | `O(k * S)` | 5,000 | 7.409 ms (1481.8 ns/op) | Baseline 1 lần roll (k=1, S=30 skin) |
+| GachaEngine.roll(10) (HashSet + RNG + Pity) | `O(k * S)` | 5,000 | 32.674 ms (6534.7 ns/op) | 4.41x chậm hơn `roll(1)` (k=10) |
+| GachaEngine.roll(100) (HashSet + RNG + Pity) | `O(k * S)` | 5,000 | 327.906 ms (65581.2 ns/op) | 10.04x chậm hơn `roll(10)` (tỉ lệ tuyến tính theo k) |
 
 ## 3. Nhận xét so sánh giữa các method
 

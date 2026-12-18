@@ -273,12 +273,17 @@ class DsaBenchmarkTest {
         Path outPath = resolveOutputPath();
         String markdown = buildMarkdown(rows);
         Files.writeString(outPath, markdown, StandardCharsets.UTF_8);
+        System.out.println("Benchmark report written to: " + outPath);
 
         assertTrue(Files.exists(outPath));
         assertTrue(Files.size(outPath) > 500);
         for (BenchRow r : rows) {
             assertTrue(r.totalNanos() > 0, r.dsaName() + " must have positive duration");
         }
+    }
+
+    public static void main(String[] args) throws IOException {
+        new DsaBenchmarkTest().runBenchmarksAndExportMarkdown();
     }
 
     private static long measure(Runnable task) {

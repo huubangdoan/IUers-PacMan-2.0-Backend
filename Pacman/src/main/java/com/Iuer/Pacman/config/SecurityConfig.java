@@ -45,7 +45,7 @@ public class SecurityConfig {
             .exceptionHandling(e -> e.authenticationEntryPoint(
                 new HttpStatusEntryPoint(HttpStatus.UNAUTHORIZED))) 
             .authorizeHttpRequests(auth -> auth
-                .requestMatchers("/error").permitAll() 
+                .requestMatchers("/", "/error").permitAll() 
                 .requestMatchers("/actuator/health").permitAll()
                 .requestMatchers("/api/auth/**").permitAll()
                 .requestMatchers("/ws/game").permitAll()

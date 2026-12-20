@@ -1,7 +1,7 @@
 package com.Iuer.Pacman.controller;
 
 import com.Iuer.Pacman.service.GameStateService;
-import com.Iuer.Pacman.state.GameStateResponse;
+import com.Iuer.Pacman.dto.GameStateResponse;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PostMapping;

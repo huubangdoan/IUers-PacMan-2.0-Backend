@@ -1,8 +1,8 @@
 package com.Iuer.Pacman.dto;
 
-import com.Iuer.Pacman.game.map.Cell;
-import com.Iuer.Pacman.game.map.GameMap;
-import com.Iuer.Pacman.game.map.GhostSpawn;
+import com.Iuer.Pacman.domain.game.map.Cell;
+import com.Iuer.Pacman.domain.game.map.GameMap;
+import com.Iuer.Pacman.domain.game.map.GhostSpawn;
 
 import java.util.List;
 import java.util.Map;

@@ -1,6 +1,6 @@
 package com.Iuer.Pacman.config;
 
-import com.Iuer.Pacman.game.GameWebSocketHandlerV2;
+import com.Iuer.Pacman.controller.GameWebSocketHandlerV2;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.context.annotation.Configuration;
 import org.springframework.web.socket.config.annotation.EnableWebSocket;

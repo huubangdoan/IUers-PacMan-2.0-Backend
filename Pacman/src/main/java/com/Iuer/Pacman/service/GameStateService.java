@@ -1,8 +1,8 @@
 package com.Iuer.Pacman.service;
 
-import com.Iuer.Pacman.state.GameStateChange;
-import com.Iuer.Pacman.state.GameStateFlags;
-import com.Iuer.Pacman.state.GameStateResponse;
+import com.Iuer.Pacman.domain.state.GameStateChange;
+import com.Iuer.Pacman.domain.state.GameStateFlags;
+import com.Iuer.Pacman.dto.GameStateResponse;
 import org.springframework.data.redis.core.StringRedisTemplate;
 import org.springframework.data.redis.core.script.DefaultRedisScript;
 import org.springframework.http.HttpStatus;

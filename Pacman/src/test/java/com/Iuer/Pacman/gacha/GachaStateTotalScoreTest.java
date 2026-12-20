@@ -1,5 +1,9 @@
 package com.Iuer.Pacman.gacha;
 
+import com.Iuer.Pacman.domain.gacha.GachaState;
+import com.Iuer.Pacman.service.GachaService;
+import com.Iuer.Pacman.service.GachaStore;
+
 import com.Iuer.Pacman.controller.GachaController;
 import com.Iuer.Pacman.repository.GachaRollRepository;
 import org.junit.jupiter.api.Test;

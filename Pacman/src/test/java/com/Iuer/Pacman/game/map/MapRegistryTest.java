@@ -1,5 +1,8 @@
 package com.Iuer.Pacman.game.map;
 
+import com.Iuer.Pacman.domain.game.map.MapRegistry;
+import com.Iuer.Pacman.domain.game.map.Tiles;
+
 import org.junit.jupiter.api.Test;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;

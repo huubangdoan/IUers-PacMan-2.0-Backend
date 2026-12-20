@@ -1,7 +1,7 @@
 package com.Iuer.Pacman.service;
 
 import com.Iuer.Pacman.entity.User;
-import com.Iuer.Pacman.index.TreeIndex;
+import com.Iuer.Pacman.domain.index.TreeIndex;
 import com.Iuer.Pacman.repository.UserRepository;
 import jakarta.annotation.PostConstruct;
 import org.springframework.stereotype.Service;

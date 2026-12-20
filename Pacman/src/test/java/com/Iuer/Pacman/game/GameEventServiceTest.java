@@ -1,6 +1,12 @@
 package com.Iuer.Pacman.game;
 
-import com.Iuer.Pacman.game.map.MapRegistry;
+import com.Iuer.Pacman.domain.game.GameMessages;
+import com.Iuer.Pacman.domain.game.MoveRequest;
+import com.Iuer.Pacman.domain.game.PlayerState;
+import com.Iuer.Pacman.service.GameEventService;
+import com.Iuer.Pacman.service.MoveService;
+
+import com.Iuer.Pacman.domain.game.map.MapRegistry;
 import org.junit.jupiter.api.Test;
 import tools.jackson.databind.ObjectMapper;
 

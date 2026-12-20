@@ -1,5 +1,7 @@
 package com.Iuer.Pacman.game;
 
+import com.Iuer.Pacman.domain.game.GameMessages;
+
 import com.Iuer.Pacman.entity.GameOutcome;
 import com.Iuer.Pacman.entity.GameplayResult;
 import org.junit.jupiter.api.Test;

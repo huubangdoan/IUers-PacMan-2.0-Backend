@@ -1,6 +1,5 @@
 package com.Iuer.Pacman.security;
 
-import com.Iuer.Pacman.denylist.DenyListService;
 import io.jsonwebtoken.Claims;
 import io.jsonwebtoken.JwtException;
 import jakarta.servlet.FilterChain;

@@ -1,8 +1,16 @@
 package com.Iuer.Pacman.game;
 
-import com.Iuer.Pacman.game.map.GameMap;
-import com.Iuer.Pacman.game.map.GameMode;
-import com.Iuer.Pacman.game.map.GhostSpawn;
+import com.Iuer.Pacman.domain.game.Direction;
+import com.Iuer.Pacman.domain.game.GameMessages;
+import com.Iuer.Pacman.domain.game.MoveRateLimiter;
+import com.Iuer.Pacman.domain.game.MoveRequest;
+import com.Iuer.Pacman.domain.game.MoveResult;
+import com.Iuer.Pacman.domain.game.PlayerState;
+import com.Iuer.Pacman.service.MoveService;
+
+import com.Iuer.Pacman.domain.game.map.GameMap;
+import com.Iuer.Pacman.domain.game.map.GameMode;
+import com.Iuer.Pacman.domain.game.map.GhostSpawn;
 import org.junit.jupiter.api.Test;
 import tools.jackson.databind.ObjectMapper;
 

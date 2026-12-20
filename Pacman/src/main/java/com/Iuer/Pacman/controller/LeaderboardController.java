@@ -2,8 +2,8 @@ package com.Iuer.Pacman.controller;
 
 import com.Iuer.Pacman.dto.LeaderboardEntry;
 import com.Iuer.Pacman.dto.LeaderboardResponse;
-import com.Iuer.Pacman.game.map.GameMode;
-import com.Iuer.Pacman.game.map.MapRegistry;
+import com.Iuer.Pacman.domain.game.map.GameMode;
+import com.Iuer.Pacman.domain.game.map.MapRegistry;
 import com.Iuer.Pacman.service.LeaderboardService;
 import org.springframework.http.HttpStatus;
 import org.springframework.web.server.ResponseStatusException;

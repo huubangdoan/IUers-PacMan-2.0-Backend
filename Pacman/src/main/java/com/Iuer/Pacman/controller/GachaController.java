@@ -1,13 +1,13 @@
 package com.Iuer.Pacman.controller;
 
-import com.Iuer.Pacman.gacha.GachaException;
-import com.Iuer.Pacman.gacha.GachaRules;
-import com.Iuer.Pacman.gacha.GachaService;
-import com.Iuer.Pacman.gacha.GachaState;
-import com.Iuer.Pacman.gacha.RollOutcome;
-import com.Iuer.Pacman.gacha.RollReport;
-import com.Iuer.Pacman.gacha.SkinCatalog;
-import com.Iuer.Pacman.gacha.Skin;
+import com.Iuer.Pacman.domain.gacha.GachaException;
+import com.Iuer.Pacman.domain.gacha.GachaRules;
+import com.Iuer.Pacman.service.GachaService;
+import com.Iuer.Pacman.domain.gacha.GachaState;
+import com.Iuer.Pacman.domain.gacha.RollOutcome;
+import com.Iuer.Pacman.domain.gacha.RollReport;
+import com.Iuer.Pacman.domain.gacha.SkinCatalog;
+import com.Iuer.Pacman.domain.gacha.Skin;
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.core.Authentication;
 import org.springframework.web.bind.annotation.ExceptionHandler;

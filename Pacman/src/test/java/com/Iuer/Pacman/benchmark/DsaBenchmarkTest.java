@@ -1,15 +1,15 @@
 package com.Iuer.Pacman.benchmark;
 
-import com.Iuer.Pacman.gacha.GachaEngine;
-import com.Iuer.Pacman.gacha.Rarity;
-import com.Iuer.Pacman.gacha.SkinCatalog;
-import com.Iuer.Pacman.game.MoveRateLimiter;
-import com.Iuer.Pacman.game.map.ClassicMap;
-import com.Iuer.Pacman.game.map.GameMap;
-import com.Iuer.Pacman.game.map.GhostSpawn;
-import com.Iuer.Pacman.game.map.MapRegistry;
-import com.Iuer.Pacman.game.map.MapValidator;
-import com.Iuer.Pacman.index.TreeIndex;
+import com.Iuer.Pacman.domain.gacha.GachaEngine;
+import com.Iuer.Pacman.domain.gacha.Rarity;
+import com.Iuer.Pacman.domain.gacha.SkinCatalog;
+import com.Iuer.Pacman.domain.game.MoveRateLimiter;
+import com.Iuer.Pacman.domain.game.map.ClassicMap;
+import com.Iuer.Pacman.domain.game.map.GameMap;
+import com.Iuer.Pacman.domain.game.map.GhostSpawn;
+import com.Iuer.Pacman.domain.game.map.MapRegistry;
+import com.Iuer.Pacman.domain.game.map.MapValidator;
+import com.Iuer.Pacman.domain.index.TreeIndex;
 import com.Iuer.Pacman.security.LoginAttemptService;
 import org.junit.jupiter.api.Test;
 
@@ -330,10 +330,10 @@ class DsaBenchmarkTest {
         StringBuilder sb = new StringBuilder();
         sb.append("# Tóm tắt DSA & Kết quả Benchmark — IUers PacMan 2.0 Backend\n\n");
         sb.append("## 1. Tóm tắt các Cấu trúc dữ liệu & Thuật toán (DSA) trong project\n\n");
-        sb.append("1. **AVL Tree (`TreeIndex<K, V>`)** — `com.Iuer.Pacman.index.TreeIndex` (dùng bởi `UserIndexService`):\n");
+        sb.append("1. **AVL Tree (`TreeIndex<K, V>`)** — `com.Iuer.Pacman.domain.index.TreeIndex` (dùng bởi `UserIndexService`):\n");
         sb.append("   - Cây tìm kiếm nhị phân tự cân bằng (AVL) với 4 phép xoay (LL, RR, LR, RL) và `ReentrantReadWriteLock` cho phép đọc đồng thời an toàn thread.\n");
         sb.append("   - Dùng làm in-memory index tra cứu nhanh `User` theo `username` (`insert`, `find`, `erase`, `size`).\n\n");
-        sb.append("2. **BFS Flood Fill trên lưới 2D (`MapValidator`)** — `com.Iuer.Pacman.game.map.MapValidator`:\n");
+        sb.append("2. **BFS Flood Fill trên lưới 2D (`MapValidator`)** — `com.Iuer.Pacman.domain.game.map.MapValidator`:\n");
         sb.append("   - Duyệt đồ thị lưới 2D (`int[][] grid`) bằng hàng đợi `ArrayDeque<int[]>` và mảng đánh dấu `boolean[][] seen` (tối đa `64x64`).\n");
         sb.append("   - Chạy 2 lượt BFS (`reachAll` và `reachSafe`) để đảm bảo không có ô bị cô lập và mọi dot đều ăn được mà không phải đi qua ô chết (`Tiles.DEATH`).\n\n");
         sb.append("3. **Hash Table / Catalog Lookup (`LinkedHashMap`, `HashSet`, `ConcurrentHashMap`)**:\n");
@@ -343,7 +343,7 @@ class DsaBenchmarkTest {
         sb.append("   - `GachaEngine`: dùng `HashSet` kiểm tra trùng skin (`!owned.add(...)`) kết hợp random theo tỉ lệ và cơ chế pity.\n\n");
         sb.append("4. **Sliding Window Rate Limiter (`LoginAttemptService`)** — `com.Iuer.Pacman.security.LoginAttemptService`:\n");
         sb.append("   - Kết hợp `ConcurrentHashMap<String, Deque<Long>>` và `ArrayDeque` lưu timestamp các lần đăng nhập sai trong cửa sổ 15 phút, dọn các phần tử hết hạn ở đầu hàng đợi (`pollFirst`).\n\n");
-        sb.append("5. **Token Bucket Rate Limiter (`MoveRateLimiter`)** — `com.Iuer.Pacman.game.MoveRateLimiter`:\n");
+        sb.append("5. **Token Bucket Rate Limiter (`MoveRateLimiter`)** — `com.Iuer.Pacman.domain.game.MoveRateLimiter`:\n");
         sb.append("   - Giới hạn tốc độ di chuyển theo thời gian thực (`System.nanoTime()`), nạp token theo `refillPerSecond * speedMultiplier` và giới hạn `capacity`.\n\n");
         sb.append("6. **Scan lưới & Top-N Leaderboard (`GameEventService`, `LeaderboardService`)**:\n");
         sb.append("   - `GameEventService.teleport`: quét lưới $R \\times C$ thu thập các ô `Tiles.FLOOR` rồi chọn ngẫu nhiên ($O(R \\times C)$).\n");

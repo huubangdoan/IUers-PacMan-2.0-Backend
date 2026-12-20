@@ -1,9 +1,9 @@
 package com.Iuer.Pacman.controller;
 
 import com.Iuer.Pacman.dto.MapResponse;
-import com.Iuer.Pacman.game.map.GameMap;
-import com.Iuer.Pacman.game.map.MapRegistry;
-import com.Iuer.Pacman.game.map.MapValidator;
+import com.Iuer.Pacman.domain.game.map.GameMap;
+import com.Iuer.Pacman.domain.game.map.MapRegistry;
+import com.Iuer.Pacman.domain.game.map.MapValidator;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;

@@ -1,6 +1,6 @@
 package com.Iuer.Pacman.controller;
 
-import com.Iuer.Pacman.denylist.DenyListService;
+import com.Iuer.Pacman.security.DenyListService;
 import com.Iuer.Pacman.dto.AuthResponse;
 import com.Iuer.Pacman.dto.LoginRequest;
 import com.Iuer.Pacman.dto.RegisterRequest;
